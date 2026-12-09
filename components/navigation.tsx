@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X } from "lucide-react";
 
 import { profile } from "@/lib/portfolio-data";
 import { cn } from "@/lib/utils";
+import avatar from "@/public/avatar.png";
 
 const links = [
   { label: "About", href: "#about" },
@@ -14,59 +16,27 @@ const links = [
   { label: "Contact", href: "#contact" },
 ];
 
-// Link that leans toward the cursor with a light spring, then settles back.
-function MagneticLink({
-  href,
-  children,
-  className,
-}: {
-  href: string;
-  children: React.ReactNode;
-  className?: string;
-}) {
-  const ref = useRef<HTMLAnchorElement>(null);
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-
-    const onMove = (event: MouseEvent) => {
-      const rect = el.getBoundingClientRect();
-      setOffset({
-        x: (event.clientX - rect.left - rect.width / 2) * 0.3,
-        y: (event.clientY - rect.top - rect.height / 2) * 0.3,
-      });
-    };
-    const onLeave = () => setOffset({ x: 0, y: 0 });
-
-    el.addEventListener("mousemove", onMove);
-    el.addEventListener("mouseleave", onLeave);
-    return () => {
-      el.removeEventListener("mousemove", onMove);
-      el.removeEventListener("mouseleave", onLeave);
-    };
-  }, []);
-
-  return (
-    <motion.a
-      ref={ref}
-      href={href}
-      className={cn("inline-block", className)}
-      animate={{ x: offset.x, y: offset.y }}
-      transition={{ type: "spring", stiffness: 180, damping: 14, mass: 0.1 }}
-    >
-      {children}
-    </motion.a>
-  );
-}
-
 export function Navigation() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  // Hash picked in the mobile menu. Navigating while the menu's collapse
+  // animation runs cancels the browser's smooth scroll, so we wait for the
+  // exit animation to finish and only then go to the section.
+  const pendingHash = useRef<string | null>(null);
+
+  const goToPendingHash = () => {
+    const hash = pendingHash.current;
+    pendingHash.current = null;
+    if (!hash) return;
+    if (window.location.hash === hash) {
+      document.querySelector(hash)?.scrollIntoView();
+    } else {
+      window.location.hash = hash;
+    }
+  };
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -81,64 +51,63 @@ export function Navigation() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open]);
 
-  const solid = scrolled || open;
-
   return (
-    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 sm:px-6">
+    <header
+      className={cn(
+        "sticky top-0 z-50 bg-white transition-shadow duration-300",
+        (scrolled || open) && "shadow-[0_1px_0_var(--line),0_10px_30px_-24px_rgb(47_51_73/0.5)]"
+      )}
+    >
       <a
         href="#about"
-        className="sr-only rounded-full bg-white px-4 py-2 text-sm font-medium text-black focus:not-sr-only focus:absolute focus:left-4 focus:top-4"
+        className="sr-only bg-ink px-4 py-2 text-sm font-medium text-white focus:not-sr-only focus:absolute focus:left-4 focus:top-4"
       >
         Skip to content
       </a>
 
       <nav
         aria-label="Primary"
-        className={cn(
-          "mx-auto flex h-14 max-w-6xl items-center justify-between rounded-full border pl-2 pr-2 transition-[background-color,border-color,box-shadow] duration-300 sm:pr-3",
-          solid
-            ? "border-white/10 bg-black/60 shadow-[0_10px_40px_-14px_rgba(0,0,0,0.9)] backdrop-blur-xl"
-            : "border-transparent bg-transparent"
-        )}
+        className="mx-auto flex h-(--header-h) max-w-6xl items-center justify-between px-4 sm:px-8 xl:px-0"
       >
         <a
           href="#home"
-          className="flex items-center gap-3 rounded-full pr-2"
+          className="flex min-h-11 items-center gap-2.5 sm:gap-3"
           aria-label={`${profile.name}, back to top`}
         >
-          <img
-            src="/avatar.webp"
-            alt={profile.name}
-            width={40}
-            height={40}
-            fetchPriority="high"
-            className="size-10 rounded-full object-cover ring-2 ring-white/20"
-          />
-          <span className="hidden font-display text-sm font-semibold tracking-wide text-white sm:block">
+          <span className="relative grid size-10 shrink-0 place-items-center rounded-full bg-ink p-0.5 lg:size-12 [@media(max-height:500px)]:size-9">
+            <Image
+              src={avatar}
+              alt=""
+              width={44}
+              height={44}
+              className="size-full rounded-full object-cover"
+            />
+          </span>
+          <span className="whitespace-nowrap font-display text-xl font-semibold tracking-tight text-ink lg:text-2xl">
             {profile.name}
           </span>
         </a>
 
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-5 md:flex lg:gap-10">
           {links.map((link) => (
             <li key={link.href}>
-              <MagneticLink
+              <a
                 href={link.href}
-                className="rounded-full px-4 py-2 text-sm text-white/70 transition-colors hover:bg-white/5 hover:text-white"
+                className="relative inline-flex h-11 items-center font-display text-base font-medium text-ink after:absolute after:inset-x-0 after:bottom-1.5 after:h-0.5 after:origin-left after:scale-x-0 after:bg-sand after:transition-transform after:duration-300 hover:after:scale-x-100"
               >
                 {link.label}
-              </MagneticLink>
+              </a>
             </li>
           ))}
+          <li>
+            <a
+              href="#contact"
+              className="inline-flex h-11 items-center gap-2 bg-ink px-5 font-display text-[0.9375rem] font-medium text-white transition-colors hover:bg-[#1f2235]"
+            >
+              Let&apos;s talk
+            </a>
+          </li>
         </ul>
-
-        <a
-          href="#contact"
-          className="hidden items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-sm font-medium text-white transition hover:border-nebula-blue/60 hover:shadow-[0_0_24px_-6px_var(--nebula-blue)] md:inline-flex"
-        >
-          Let&apos;s talk
-          <ArrowUpRight className="size-4" aria-hidden="true" />
-        </a>
 
         <button
           type="button"
@@ -146,32 +115,36 @@ export function Navigation() {
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "Close menu" : "Open menu"}
-          className="grid size-11 place-items-center rounded-full text-white transition-colors hover:bg-white/10 md:hidden"
+          className="grid size-11 place-items-center text-ink transition-colors hover:bg-cream md:hidden"
         >
-          {open ? <X className="size-5" /> : <Menu className="size-5" />}
+          {open ? <X className="size-6" /> : <Menu className="size-6" />}
         </button>
       </nav>
 
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={goToPendingHash}>
         {open && (
           <motion.div
             id="mobile-menu"
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="mx-auto mt-2 max-w-6xl rounded-3xl border border-white/10 bg-black/80 p-2 backdrop-blur-xl md:hidden"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: "easeOut" }}
+            className="max-h-[calc(100dvh-var(--header-h))] overflow-y-auto border-t border-line bg-white md:hidden"
           >
-            <ul>
+            <ul className="px-4 py-3 sm:px-8">
               {[...links, { label: "Let's talk", href: "#contact" }].map((link) => (
                 <li key={link.label}>
                   <a
                     href={link.href}
-                    onClick={() => setOpen(false)}
-                    className="flex items-center justify-between rounded-2xl px-4 py-3.5 text-base text-white/85 transition-colors hover:bg-white/5 hover:text-white"
+                    onClick={(event) => {
+                      event.preventDefault();
+                      pendingHash.current = link.href;
+                      setOpen(false);
+                    }}
+                    className="flex items-center justify-between border-b border-line py-3.5 font-display text-lg font-medium text-ink last:border-0"
                   >
                     {link.label}
-                    <ArrowUpRight className="size-4 text-white/40" aria-hidden="true" />
+                    <ArrowRight className="size-4 text-sand-deep" aria-hidden="true" />
                   </a>
                 </li>
               ))}

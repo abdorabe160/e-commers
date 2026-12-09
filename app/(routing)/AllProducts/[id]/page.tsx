@@ -71,6 +71,11 @@ export default function ProductDetailPage({
     );
   }
 
+  // Falls back to a bundled placeholder when a product has no image of its own.
+  // Product images are served unoptimized: the CDN already returns webp, and the
+  // deployment's image-optimization quota is exhausted (402 on new transforms).
+  const productImage = product.thumbnail || product.images?.[0] || "/placeholder-product.png";
+
   return (
     <div className="bg-gray-50 min-h-screen py-10 px-4 sm:px-6 lg:px-8 dir-rtl">
       <div className="max-w-7xl mx-auto">
@@ -95,10 +100,11 @@ export default function ProductDetailPage({
           >
             <div className="relative w-full h-100 sm:h-125 bg-gray-100 rounded-xl overflow-hidden group">
               <Image
-                src={product.thumbnail || product.images?.[0] || "/placeholder-product.png"}
+                src={productImage}
                 alt={product.title}
                 fill
                 priority
+                unoptimized
                 className="object-contain p-4 transition-transform duration-300 group-hover:scale-105"
               />
             
@@ -111,7 +117,7 @@ export default function ProductDetailPage({
                   key={idx} 
                   className="relative w-20 h-20 bg-gray-50 border rounded-lg overflow-hidden shrink-0 cursor-pointer hover:border-pink-500 transition"
                 >
-                  <Image src={img} alt="" fill className="object-cover" />
+                  <Image src={img} alt="" fill unoptimized className="object-cover" />
                 </div>
               ))}
             </div>

@@ -37,7 +37,7 @@ function readValues(form: HTMLFormElement): Values {
 }
 
 const fieldClassName =
-  "h-12 rounded-xl px-4 text-base md:text-base focus-visible:bg-white/6 transition-[color,background-color,border-color,box-shadow]";
+  "h-12 rounded-none border-input bg-white px-4 text-base text-ink placeholder:text-ink-soft/70 md:text-base focus-visible:border-teal focus-visible:ring-teal/20 transition-[color,background-color,border-color,box-shadow]";
 
 const statusMessages: Record<Exclude<Status, "idle">, string> = {
   sending: "Sending your message…",
@@ -61,7 +61,7 @@ function FormField({
     <div className="space-y-2.5">
       <Label
         htmlFor={id}
-        className="font-mono text-xs uppercase tracking-[0.2em] text-white/70"
+        className="font-display text-sm font-semibold text-ink"
       >
         {label}
       </Label>
@@ -137,13 +137,13 @@ export function ContactForm() {
   const sending = status === "sending";
 
   return (
-    <form noValidate onSubmit={handleSubmit} onInput={handleInput} className="space-y-6">
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+    <form noValidate onSubmit={handleSubmit} onInput={handleInput} className="space-y-5 sm:space-y-6">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-6">
         <FormField id="name" label="Name" error={errors.name}>
           <Input
             {...fieldProps("name")}
             autoComplete="name"
-            placeholder="Jane Doe"
+            placeholder="Your name"
             className={fieldClassName}
           />
         </FormField>
@@ -153,7 +153,7 @@ export function ContactForm() {
             type="email"
             inputMode="email"
             autoComplete="email"
-            placeholder="jane@company.com"
+            placeholder="you@company.com"
             className={fieldClassName}
           />
         </FormField>
@@ -168,16 +168,11 @@ export function ContactForm() {
         />
       </FormField>
 
-      {/* Glowing submit button */}
-      <div className="group/submit relative pt-2">
-        <div
-          aria-hidden="true"
-          className="absolute inset-x-0 bottom-0 top-2 animate-glow-pan rounded-xl bg-[linear-gradient(90deg,var(--nebula-blue),var(--nebula-violet),var(--nebula-pink),var(--nebula-blue))] bg-size-[200%_100%] opacity-60 blur-lg transition-opacity duration-500 group-hover/submit:opacity-100 group-focus-within/submit:opacity-100"
-        />
+      <div className="pt-2">
         <Button
           type="submit"
           disabled={sending}
-          className="relative h-13 w-full animate-glow-pan gap-2.5 rounded-xl border-0 bg-[linear-gradient(90deg,var(--nebula-blue),var(--nebula-violet),var(--nebula-pink),var(--nebula-blue))] bg-size-[200%_100%] text-base font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] focus-visible:ring-white/60 [&_svg:not([class*='size-'])]:size-4.5"
+          className="h-13 w-full gap-2.5 rounded-none border-0 bg-ink font-display text-base font-medium text-white hover:bg-[#1f2235] focus-visible:ring-teal/40 [&_svg:not([class*='size-'])]:size-4.5"
         >
           {sending ? (
             <LoaderCircle className="animate-spin" aria-hidden="true" />
@@ -194,8 +189,8 @@ export function ContactForm() {
         className={cn(
           "flex min-h-6 items-center gap-2 text-sm",
           status === "error" && "text-destructive",
-          status === "sent" && "text-emerald-300",
-          (status === "sending" || status === "mail-app") && "text-white/75"
+          status === "sent" && "text-teal",
+          (status === "sending" || status === "mail-app") && "text-ink-soft"
         )}
       >
         {status === "sent" && <CircleCheck className="size-4 shrink-0" aria-hidden="true" />}
@@ -229,10 +224,10 @@ export function CopyEmailButton() {
       type="button"
       onClick={copy}
       aria-label="Copy email address"
-      className="grid size-11 shrink-0 place-items-center rounded-full border border-white/10 text-white/70 transition hover:border-white/25 hover:bg-white/5 hover:text-white"
+      className="grid size-11 shrink-0 place-items-center border border-ink/20 text-ink transition-colors hover:border-ink hover:bg-white"
     >
       {copied ? (
-        <Check className="size-4 text-emerald-300" aria-hidden="true" />
+        <Check className="size-4 text-teal" aria-hidden="true" />
       ) : (
         <Copy className="size-4" aria-hidden="true" />
       )}

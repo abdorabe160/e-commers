@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 type StaggerProps = {
   children: ReactNode;
   className?: string;
+  as?: "div" | "ul";
   staggerDelay?: number;
   delay?: number;
 };
@@ -16,9 +17,11 @@ export function Stagger({
   className,
   staggerDelay = 0.1,
   delay = 0,
+  as = "div",
 }: StaggerProps) {
+  const Component = motion[as];
   return (
-    <motion.div
+    <Component
       className={className}
       initial="hidden"
       whileInView="visible"
@@ -35,13 +38,14 @@ export function Stagger({
       }}
     >
       {children}
-    </motion.div>
+    </Component>
   );
 }
 
 type StaggerItemProps = {
   children: ReactNode;
   className?: string;
+  as?: "div" | "li";
   from?: "up" | "left" | "scale";
 };
 
@@ -50,7 +54,9 @@ export function StaggerItem({
   children,
   className,
   from = "up",
+  as = "div",
 }: StaggerItemProps) {
+  const Component = motion[as];
   const offsets = {
     up: { y: 24 },
     left: { x: -24 },
@@ -58,7 +64,7 @@ export function StaggerItem({
   } as const;
 
   return (
-    <motion.div
+    <Component
       className={className}
       variants={{
         hidden: { opacity: 0, ...offsets[from] },
@@ -72,6 +78,6 @@ export function StaggerItem({
       }}
     >
       {children}
-    </motion.div>
+    </Component>
   );
 }

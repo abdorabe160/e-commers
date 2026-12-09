@@ -109,6 +109,7 @@ export default async function page() {
                       height={350}
                       src={item.images[0]}
                       alt={item.title}
+                      unoptimized
                       className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-110" />
                     <button className="absolute top-3 left-3 bg-white/80 backdrop-blur p-2 rounded-full hover:bg-red-500 hover:text-white cursor-pointer text-gray-600 transition-colors shadow-sm">
                       <Heart className="w-4 h-4" />

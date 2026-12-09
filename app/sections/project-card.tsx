@@ -1,278 +1,134 @@
-"use client";
-
-import {
-  useEffect,
-  useRef,
-  type PointerEvent as ReactPointerEvent,
-  type ReactNode,
-} from "react";
-import gsap from "gsap";
-import { ArrowUpRight } from "lucide-react";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Image, { type StaticImageData } from "next/image";
+import { ArrowUpRight, CircleSlash, LayoutDashboard } from "lucide-react";
 
 import type { Project } from "@/lib/portfolio-data";
-
-gsap.registerPlugin(ScrollTrigger);
+import { cn } from "@/lib/utils";
 
 type ProjectCardProps = {
   project: Project;
   index: number;
-  preview: ReactNode;
+  cover: StaticImageData;
+  /** Featured cards also show role, stack, challenge and demo/client status. */
+  featured?: boolean;
 };
 
-export function ProjectCard({ project, index, preview }: ProjectCardProps) {
-  const cardRef = useRef<HTMLElement>(null);
-  const previewRef = useRef<HTMLDivElement>(null);
-  const depthRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const sheenRef = useRef<HTMLDivElement>(null);
-  const tagRefs = useRef<(HTMLLIElement | null)[]>([]);
+const detailRows = [
+  { key: "role", label: "My role" },
+  { key: "stack", label: "Built with" },
+  { key: "challenge", label: "Hardest part" },
+  { key: "kind", label: "Demo or client" },
+] as const;
 
-  // Feed the pointer position to CSS so the spotlight follows the cursor.
-  const trackPointer = (event: ReactPointerEvent<HTMLElement>) => {
-    const card = event.currentTarget;
-    const rect = card.getBoundingClientRect();
-    card.style.setProperty("--spot-x", `${event.clientX - rect.left}px`);
-    card.style.setProperty("--spot-y", `${event.clientY - rect.top}px`);
-  };
-
-  useEffect(() => {
-    const card = cardRef.current;
-    const preview = previewRef.current;
-    const depth = depthRef.current;
-    const content = contentRef.current;
-    const sheen = sheenRef.current;
-    if (!card || !preview || !depth || !content || !sheen) return;
-
-    const teardown: Array<() => void> = [];
-    const tags = tagRefs.current.filter(Boolean) as HTMLLIElement[];
-
-    const ctx = gsap.context(() => {
-      /* ── 1. Cursor tilt: the card leans toward the pointer ── */
-      const rotX = gsap.quickTo(card, "rotationX", {
-        duration: 0.5,
-        ease: "power3.out",
-      });
-      const rotY = gsap.quickTo(card, "rotationY", {
-        duration: 0.5,
-        ease: "power3.out",
-      });
-      const lift = gsap.quickTo(card, "y", {
-        duration: 0.5,
-        ease: "power3.out",
-      });
-
-      /* ── 2. Depth layers: preview counter-moves, text drifts along ── */
-      const previewX = gsap.quickTo(preview, "x", {
-        duration: 0.6,
-        ease: "power3.out",
-      });
-      const previewY = gsap.quickTo(preview, "y", {
-        duration: 0.6,
-        ease: "power3.out",
-      });
-      const contentX = gsap.quickTo(content, "x", {
-        duration: 0.6,
-        ease: "power3.out",
-      });
-
-      /* ── 3. Sheen sweep is skewed by GSAP so inline transforms don't clash ── */
-      gsap.set(sheen, { skewX: -14 });
-
-      const onMove = (event: PointerEvent) => {
-        const rect = card.getBoundingClientRect();
-        const px = (event.clientX - rect.left) / rect.width - 0.5;
-        const py = (event.clientY - rect.top) / rect.height - 0.5;
-        rotY(px * 11);
-        rotX(-py * 9);
-        lift(-6);
-        previewX(-px * 6);
-        previewY(-py * 4);
-        contentX(px * 6);
-      };
-
-      const onEnter = () => {
-        // Diagonal light sweep across the preview window.
-        gsap.fromTo(
-          sheen,
-          { xPercent: -60, opacity: 1 },
-          {
-            xPercent: 460,
-            opacity: 0,
-            duration: 1,
-            ease: "power2.out",
-            overwrite: "auto",
-          }
-        );
-        // Tech tags pop up in a quick wave.
-        if (tags.length) {
-          gsap.to(tags, {
-            y: -4,
-            duration: 0.35,
-            stagger: 0.05,
-            ease: "power2.out",
-            overwrite: "auto",
-          });
-        }
-      };
-
-      const onLeave = () => {
-        rotX(0);
-        rotY(0);
-        lift(0);
-        previewX(0);
-        previewY(0);
-        contentX(0);
-        if (tags.length) {
-          gsap.to(tags, {
-            y: 0,
-            duration: 0.4,
-            stagger: 0.03,
-            ease: "power2.out",
-            overwrite: "auto",
-          });
-        }
-      };
-
-      card.addEventListener("pointermove", onMove);
-      card.addEventListener("pointerenter", onEnter);
-      card.addEventListener("pointerleave", onLeave);
-      teardown.push(() => {
-        card.removeEventListener("pointermove", onMove);
-        card.removeEventListener("pointerenter", onEnter);
-        card.removeEventListener("pointerleave", onLeave);
-      });
-
-      /* ── 5. Scroll-scrubbed parallax inside the preview window ── */
-      gsap.fromTo(
-        depth,
-        { yPercent: -1 },
-        {
-          yPercent: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: card,
-            start: "top bottom",
-            end: "bottom top",
-            scrub: 0.7,
-          },
-        }
-      );
-
-      /* ── 6. Text content rises in as the card enters the viewport ── */
-      gsap.from(content.children, {
-        y: 26,
-        opacity: 0,
-        duration: 0.7,
-        stagger: 0.08,
-        ease: "power3.out",
-        scrollTrigger: { trigger: card, start: "top 80%", once: true },
-      });
-    }, card);
-
-    return () => {
-      teardown.forEach((fn) => fn());
-      ctx.revert();
-    };
-  }, []);
+export function ProjectCard({ project, index, cover, featured = false }: ProjectCardProps) {
+  const unavailable = project.liveStatus?.state === "unavailable";
+  const details = featured ? project.details : undefined;
 
   return (
     <article
-      ref={cardRef}
-      onPointerMove={trackPointer}
       aria-labelledby={`${project.slug}-title`}
-      className="group relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-white/10 bg-white/3 backdrop-blur-xl transition-[border-color,box-shadow] duration-500 focus-within:border-white/25 hover:border-white/20 hover:shadow-[0_30px_80px_-40px_rgba(99,102,241,0.5)]"
+      className={cn(
+        "group relative flex h-full flex-col bg-white shadow-[0_1px_0_var(--line)]",
+        !unavailable &&
+          "transition-[transform,box-shadow] duration-500 ease-out focus-within:-translate-y-1 focus-within:shadow-frame hover:-translate-y-1 hover:shadow-frame"
+      )}
     >
-      {/* Cursor spotlight + top edge glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-        style={{
-          background:
-            "radial-gradient(460px circle at var(--spot-x, 50%) var(--spot-y, 0%), rgb(130 160 255 / 0.14), transparent 45%)",
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-x-10 top-0 h-px bg-linear-to-r from-transparent via-white/40 to-transparent"
-      />
+      {/* Full-card link: a click anywhere opens the live project. Dropped while the demo is down. */}
+      {!unavailable && (
+        <a
+          href={project.liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Visit the ${project.title} live site (opens in a new tab)`}
+          className="absolute inset-0 z-10 focus-visible:outline-offset-4"
+        />
+      )}
 
-      {/* Full-card link: sits on top of everything so a click anywhere opens the live project. */}
-      <a
-        href={project.liveUrl}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label={`Visit the ${project.title} live site (opens in a new tab)`}
-        className="absolute inset-0 z-20 rounded-[inherit] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/60"
-      />
-
-      <div className="relative p-3 pb-0">
-        <div
-          role="img"
-          aria-label={`Banner of the ${project.title} interface`}
-          className="relative aspect-[5/2] overflow-hidden rounded-2xl border border-white/10 bg-[#0b0a10]"
-        >
-          {/* Hover parallax layer */}
-          <div ref={previewRef} className="absolute inset-0">
-            {/* Scroll-scrub layer, slightly oversized so parallax never shows edges without cropping banner text */}
-            <div ref={depthRef} className="absolute -inset-[2%]">
-              {preview}
-            </div>
-          </div>
-
-          {/* Diagonal sheen sweep */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 overflow-hidden"
-          >
-            <div
-              ref={sheenRef}
-              className="absolute left-0 top-0 h-full w-1/4 bg-linear-to-r from-transparent via-white/30 to-transparent opacity-0"
-            />
-          </div>
-        </div>
+      <div className="relative aspect-5/2 overflow-hidden bg-sage">
+        <Image
+          src={cover}
+          alt={`Banner of the ${project.title} interface`}
+          fill
+          unoptimized
+          sizes="(min-width: 1200px) 40vw, (min-width: 768px) 50vw, 100vw"
+          placeholder="blur"
+          className={cn(
+            "object-cover transition-transform duration-700 ease-out",
+            unavailable ? "opacity-80 grayscale-[35%]" : "group-hover:scale-[1.03]"
+          )}
+        />
       </div>
 
-      <div ref={contentRef} className="relative flex flex-1 flex-col p-6 sm:p-8">
-        <div className="flex items-center justify-between gap-4 font-mono text-xs uppercase tracking-[0.2em] text-muted-foreground">
+      <div className="flex flex-1 flex-col p-5 sm:p-7 lg:p-9">
+        <p className="flex items-center justify-between gap-4 font-display text-sm font-medium text-teal">
           <span>
-            <span className="text-aurora">{String(index + 1).padStart(2, "0")}</span>
-            {" / "}
-            {project.category}
+            {String(index + 1).padStart(2, "0")} · {project.category}
           </span>
-          <span>{project.year}</span>
-        </div>
+          <span className="text-ink-soft">{project.year}</span>
+        </p>
 
         <h3
           id={`${project.slug}-title`}
-          className="mt-4 font-display text-3xl font-semibold tracking-tight text-white"
+          className="mt-3 text-balance font-display text-2xl font-semibold leading-tight tracking-tight text-ink sm:mt-4 sm:text-[1.75rem]"
         >
-          <span className="inline-flex items-center gap-2">
-            {project.title}
-            <ArrowUpRight
-              className="size-6 shrink-0 text-white/40 transition duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-aurora"
-              aria-hidden="true"
-            />
-          </span>
+          {project.title}
         </h3>
-        <p className="mt-2 text-base text-white/90">{project.summary}</p>
-        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
-          {project.description}
-        </p>
+        <p className="type-body mt-3 text-ink">{project.summary}</p>
+        <p className="mt-3 text-[0.9375rem] leading-[1.7] text-ink-soft sm:text-base">{project.description}</p>
 
-        <ul aria-label="Technologies" className="mt-auto flex flex-wrap gap-2 pt-6">
-          {project.tags.map((tag, tagIndex) => (
-            <li
-              key={tag}
-              ref={(el) => {
-                tagRefs.current[tagIndex] = el;
-              }}
-              className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-white/80"
-            >
+        {details && (
+          <dl className="@container mt-6 space-y-3.5 border-t border-line pt-5 text-[0.9375rem] leading-[1.65]">
+            {/* Label column only when the card itself is wide enough (container query), not the viewport. */}
+            {detailRows.map(({ key, label }) => (
+              <div key={key} className="@sm:grid @sm:grid-cols-[8.5rem_1fr] @sm:gap-x-5">
+                <dt className="font-display text-sm font-semibold text-sand-deep @sm:pt-0.5">{label}</dt>
+                <dd className="mt-0.5 text-ink @sm:mt-0">{details[key]}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        <ul aria-label="Technologies" className="mt-5 flex flex-wrap gap-2 sm:mt-6">
+          {project.tags.map((tag) => (
+            <li key={tag} className="bg-sage px-3 py-1.5 text-sm text-ink">
               {tag}
             </li>
           ))}
         </ul>
+
+        <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-3 pt-6 sm:pt-8">
+          {unavailable ? (
+            <p className="text-ink-soft">
+              <span className="inline-flex items-center gap-1.5 font-display font-medium">
+                <CircleSlash className="size-4 shrink-0" aria-hidden="true" />
+                Live demo unavailable
+              </span>
+              <span className="mt-1 block text-sm">
+                The demo store was offline when last checked ({project.liveStatus?.checked}).
+              </span>
+            </p>
+          ) : (
+            <p aria-hidden="true" className="inline-flex items-center gap-1.5 font-display font-medium text-ink">
+              <span className="underline-sand">Visit live site</span>
+              <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+            </p>
+          )}
+          {project.dashboardUrl && (
+            // Sits above the full-card link so it opens the dashboard instead of the storefront.
+            <a
+              href={project.dashboardUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Open the ${project.title} merchant dashboard, demo data (opens in a new tab)`}
+              className="relative z-20 inline-flex min-h-11 items-center gap-1.5 bg-sage px-3 py-1.5 font-display text-sm font-medium text-ink transition-colors hover:bg-ink hover:text-white focus-visible:outline-offset-4"
+            >
+              <LayoutDashboard className="size-4" aria-hidden="true" />
+              Merchant dashboard · demo data
+            </a>
+          )}
+        </div>
+        {project.dataNote && (
+          <p className="mt-3 text-sm leading-normal text-ink-soft">{project.dataNote}</p>
+        )}
       </div>
     </article>
   );

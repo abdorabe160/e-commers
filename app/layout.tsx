@@ -1,30 +1,27 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Geist_Mono, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { profile } from "@/lib/portfolio-data";
 
-const dmSans = DM_Sans({
-  variable: "--font-dm-sans",
-  subsets: ["latin"],
+// Self-hosted (latin variable woff2 from Google Fonts, OFL). next/font/google
+// fails to build on Next 16.4 with "next/font/google queries have exactly one entry".
+const figtree = localFont({
+  src: "./fonts/figtree-latin.woff2",
+  variable: "--font-figtree",
+  weight: "300 900",
   display: "swap",
 });
 
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
-  weight: ["600", "700"],
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
+const outfit = localFont({
+  src: "./fonts/outfit-latin.woff2",
+  variable: "--font-outfit",
+  weight: "500 700",
   display: "swap",
 });
 
 const siteTitle = `${profile.name} | ${profile.role} in ${profile.location} – Next.js & E-commerce Themes`;
-const siteDescription = `${profile.name} (${profile.fullName} · ${profile.fullNameAr}) is a freelance ${profile.role.toLowerCase()} in ${profile.location} with ${profile.yearsOfExperience} years of experience building fast web apps, Arabic RTL e-commerce storefronts and store themes with Next.js, React, Tailwind CSS, GSAP and Three.js. ${profile.roleAr} في ${profile.locationAr}: تصميم وبرمجة متاجر إلكترونية وثيمات متاجر.`;
+const siteDescription = `${profile.name} (${profile.fullName} · ${profile.fullNameAr}) is a freelance ${profile.role.toLowerCase()} in ${profile.location} with ${profile.experienceText} of experience building fast web apps, Arabic RTL e-commerce storefronts and store themes with Next.js, React, Tailwind CSS, GSAP and Three.js. ${profile.roleAr} في ${profile.locationAr}: تصميم وبرمجة متاجر إلكترونية وثيمات متاجر.`;
 
 export const metadata: Metadata = {
   metadataBase: new URL(profile.siteUrl),
@@ -99,8 +96,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#000000",
-  colorScheme: "dark",
+  themeColor: "#fef3df",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
@@ -109,11 +106,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       data-scroll-behavior="smooth"
       className={cn(
-        "dark h-full antialiased",
-        dmSans.variable,
-        spaceGrotesk.variable,
-        geistMono.variable
-      )}
+"h-full antialiased", figtree.variable, outfit.variable)}
     >
       <body className="min-h-full">{children}</body>
     </html>

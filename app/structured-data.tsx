@@ -16,7 +16,7 @@ export function StructuredData() {
         familyName: "Rabie",
         jobTitle: [profile.role, profile.roleAr],
         url: profile.siteUrl,
-        image: `${profile.siteUrl}/profile.jpg`,
+        image: `${profile.siteUrl}/profile.png`,
         email: `mailto:${profile.email}`,
         sameAs: [profile.github, ...profile.socials.map((social) => social.href)],
         knowsAbout: [...stack, "E-commerce theme development", "RTL storefronts"],
@@ -41,7 +41,8 @@ export function StructuredData() {
           "@type": "CreativeWork",
           name: project.title,
           description: project.summary,
-          url: project.liveUrl,
+          // No URL for a demo that is confirmed offline.
+          url: project.liveStatus ? undefined : project.liveUrl,
           dateCreated: project.year,
           creator: { "@id": personId },
           keywords: project.tags.join(", "),

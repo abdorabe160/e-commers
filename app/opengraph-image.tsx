@@ -18,9 +18,9 @@ export default async function Image() {
     asset("fonts/space-grotesk-latin-700-normal.ttf"),
     asset("fonts/dm-sans-latin-400-normal.ttf"),
     asset("fonts/dm-sans-latin-500-normal.ttf"),
-    asset("og-portrait.jpg"),
+    asset("og-portrait.png"),
   ]);
-  const portraitSrc = `data:image/jpeg;base64,${portrait.toString("base64")}`;
+  const portraitSrc = `data:image/png;base64,${portrait.toString("base64")}`;
 
   return new ImageResponse(
     (
@@ -127,7 +127,7 @@ export default async function Image() {
           </div>
 
           <div style={{ marginTop: 24, fontSize: 26, color: "rgba(255,255,255,0.72)" }}>
-            {`${profile.yearsOfExperience} years building fast, polished web experiences.`}
+            {`${profile.experienceText} building fast, polished web experiences.`}
           </div>
 
           <div style={{ display: "flex", gap: 12, marginTop: 34 }}>

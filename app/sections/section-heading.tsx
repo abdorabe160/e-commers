@@ -1,41 +1,51 @@
 import type { ReactNode } from "react";
+
+import { cn } from "@/lib/utils";
+import { WaveRule } from "./decor";
 import { Reveal } from "./reveal";
 
 type SectionHeadingProps = {
   id: string;
-  index: string;
-  label: string;
   title: ReactNode;
   description?: ReactNode;
+  eyebrow?: string;
+  align?: "center" | "start";
   className?: string;
 };
 
+// Section title in the reference style: a calm display heading, a wavy sand
+// rule, and one line of supporting copy.
 export function SectionHeading({
   id,
-  index,
-  label,
   title,
   description,
+  eyebrow,
+  align = "center",
   className,
 }: SectionHeadingProps) {
+  const centered = align === "center";
   return (
-    <Reveal className={className}>
-      <p className="flex items-center gap-3 font-mono text-xs uppercase tracking-[0.3em] text-muted-foreground">
-        <span className="text-aurora">{index}</span>
-        <span
-          aria-hidden="true"
-          className="h-px w-10 bg-linear-to-r from-aurora/70 to-transparent"
-        />
-        {label}
-      </p>
+    <Reveal className={cn(centered && "text-center", className)}>
+      {eyebrow && (
+        <p className="mb-3 font-display text-lg font-semibold text-teal">{eyebrow}</p>
+      )}
       <h2
         id={id}
-        className="mt-5 max-w-3xl text-balance font-display text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-5xl lg:text-6xl"
+        className={cn(
+          "type-section text-balance font-display font-semibold leading-[1.1] tracking-tight text-ink",
+          centered && "mx-auto max-w-3xl"
+        )}
       >
         {title}
       </h2>
+      <WaveRule className={cn("mt-5", centered && "mx-auto")} />
       {description && (
-        <p className="mt-5 max-w-xl text-pretty text-lg leading-relaxed text-muted-foreground">
+        <p
+          className={cn(
+            "type-body mt-4 max-w-2xl text-pretty text-ink-soft",
+            centered && "mx-auto"
+          )}
+        >
           {description}
         </p>
       )}
