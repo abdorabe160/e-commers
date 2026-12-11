@@ -6,7 +6,6 @@ import { ExpertiseSection } from "@/app/sections/expertise";
 import { SiteFooter } from "@/app/sections/footer";
 import { HeroSection } from "@/app/sections/hero";
 import { ProjectsSection } from "@/app/sections/projects";
-import { SkillsSection } from "@/app/sections/skills";
 import { StackStrip } from "@/app/sections/stack-strip";
 import { StructuredData } from "@/app/structured-data";
 
@@ -21,7 +20,6 @@ export default function Home() {
         <AboutSection />
         <ExpertiseSection />
         <ProjectsSection />
-        <SkillsSection />
         <ContactSection />
       </main>
       <SiteFooter />

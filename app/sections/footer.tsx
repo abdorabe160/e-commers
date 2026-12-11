@@ -7,7 +7,6 @@ import avatar from "@/public/avatar.png";
 const navigation = [
   { label: "About", href: "#about" },
   { label: "Selected projects", href: "#projects" },
-  { label: "Tools I work with", href: "#skills" },
   { label: "Contact", href: "#contact" },
 ];
 
