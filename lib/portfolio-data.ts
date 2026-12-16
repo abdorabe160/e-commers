@@ -495,7 +495,7 @@ export const projects: readonly Project[] = [
     year: "2026",
     summary: "A warm furniture theme where you shop the pieces right from the room photo.",
     description:
-      "A furniture and home storefront for Qumra Cloud in oak, linen and cognac: a living-room hero with a tap target on each piece, shop-by-room navigation across living, bedroom, dining and home office, dimensions and materials written on every product page, a size guide for beds, dining and carpets, plus new arrivals, a walnut selection and room inspiration, in Arabic and English with full RTL support.",
+      "A furniture and home storefront for Qumra Cloud in oak, linen and cognac: a living-room hero where the furniture in the photo is tappable to shop it, shop-by-room navigation across living, bedroom, dining and home office, dimensions and materials written on every product page, a size guide for beds, dining and carpets, plus new arrivals, a walnut selection and room inspiration, in Arabic and English with full RTL support.",
     tags: ["Theme Development", "Interactive UI", "Alpine.js", "RTL", "Bilingual"],
     liveUrl: "https://casa.qumra.store/",
   },
