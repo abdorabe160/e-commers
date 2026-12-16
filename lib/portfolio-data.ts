@@ -103,6 +103,7 @@ export type Project = {
     | "eclat-theme"
     | "ranna-theme"
     | "talla-theme"
+    | "casa-theme"
     | "noir-studio-store"
     | "atelier-womenswear-store"
     | "district-streetwear-store"
@@ -486,6 +487,17 @@ export const projects: readonly Project[] = [
       "A dedicated theme for an apparel brand: bold product grids, filterable collections, lookbook sections, and a streamlined checkout flow, all wrapped in a liquid glass interface that keeps the focus on the apparel.",
     tags: ["Theme Development", "Liquid Glass", "CSS Animations", "Responsive UI", "RTL"],
     liveUrl: "https://talla.qumra.store/",
+  },
+  {
+    slug: "casa-theme",
+    title: "CASA Furniture Theme",
+    category: "E-commerce Theme",
+    year: "2026",
+    summary: "A warm furniture theme where you shop the pieces right from the room photo.",
+    description:
+      "A furniture and home storefront for Qumra Cloud in oak, linen and cognac: a living-room hero with a tap target on each piece, shop-by-room navigation across living, bedroom, dining and home office, dimensions and materials written on every product page, a size guide for beds, dining and carpets, plus new arrivals, a walnut selection and room inspiration, in Arabic and English with full RTL support.",
+    tags: ["Theme Development", "Interactive UI", "Alpine.js", "RTL", "Bilingual"],
+    liveUrl: "https://casa.qumra.store/",
   },
 ];
 

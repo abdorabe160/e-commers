@@ -22,6 +22,7 @@ import minaThemeCover from "@/public/projects/mina-theme.webp";
 import eclatThemeCover from "@/public/projects/eclat-theme.webp";
 import rannaThemeCover from "@/public/projects/ranna-theme.webp";
 import tallaThemeCover from "@/public/projects/talla-theme.webp";
+import casaThemeCover from "@/public/projects/casa-theme.webp";
 import noirStudioStoreCover from "@/public/projects/noir-studio-store.webp";
 import atelierWomenswearStoreCover from "@/public/projects/atelier-womenswear-store.webp";
 import districtStreetwearStoreCover from "@/public/projects/district-streetwear-store.webp";
@@ -53,6 +54,7 @@ const covers: Record<Project["slug"], StaticImageData> = {
   "eclat-theme": eclatThemeCover,
   "ranna-theme": rannaThemeCover,
   "talla-theme": tallaThemeCover,
+  "casa-theme": casaThemeCover,
   "noir-studio-store": noirStudioStoreCover,
   "atelier-womenswear-store": atelierWomenswearStoreCover,
   "district-streetwear-store": districtStreetwearStoreCover,
