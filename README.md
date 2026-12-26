@@ -258,9 +258,8 @@ MIT License - استخدم المشروع كما تشاء!
 
 ## 📧 التواصل
 
-- **Email**: hello@frontend-dev.com
-- **GitHub**: [your-github](https://github.com)
-- **LinkedIn**: [your-linkedin](https://linkedin.com)
+- **GitHub**: [abdorabe160](https://github.com/abdorabe160)
+-  **Portfolio**: [abdorabe.vercel.app](https://abdorabe.vercel.app)
 
 ---
 
